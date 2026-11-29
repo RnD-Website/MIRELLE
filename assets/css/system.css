@@ -114,3 +114,11 @@
   .fq-item summary{font-size:1.12em;gap:1em;padding:1.25em 0}
   .fq-item summary,.fq-item p{overflow-wrap:anywhere}
 }
+
+/* home solutions: 4 cards that swing out left/right, lift + flip on hover */
+@media (min-width:992px){.solutions-wrap{height:270em}}
+.solution-card{transition:opacity .45s var(--ease,ease)}
+.solution-card.is-hov{z-index:20!important}
+.solution-cards.web.has-hov .solution-card:not(.is-hov){opacity:.5}
+.solution-card.is-hov .solution-front,.solution-card.is-hov .solution-back{box-shadow:0 2.2em 4.5em rgba(43,29,22,.3),0 0 0 .5px var(--line-beige)}
+.solution-front,.solution-back{border-radius:.5em;transition:box-shadow .5s}

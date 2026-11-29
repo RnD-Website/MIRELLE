@@ -273,29 +273,30 @@
   var stack = $('.solution-cards.web');
   if (stack) {
     var cards = $$('.solution-card', stack);
-    var C = [
-      { s: [[10, 1.2], [15, 1], [38, 1], [42, .9]], x: [[15, 0], [22, -18.25], [37, -18.25]], y: [[15, 0], [22, -9], [37, -9]], r: [[33, 0], [38, -180]] },
-      { s: [[10, 1.2], [15, 1], [37, .9], [38, 1], [47, 1], [54, .9]], x: [[15, 0], [22, -14], [24, -14], [37, 16], [38, 16], [42, -1.5], [47, -1.5], [54, -17.75]], y: [[15, 0], [22, -5], [24, -5], [37, 6], [38, 6], [42, 1], [47, 1], [54, -8]], r: [[42, 0], [47, -180]] },
-      { s: [[10, 1.2], [15, 1], [37, .9], [47, .9], [54, 1], [59, 1], [64, .9]], x: [[15, 0], [22, -6], [24, -6], [37, 17], [47, 17], [54, -1.5], [59, -1.5], [64, -17.25]], y: [[15, 0], [22, -2], [24, -2], [37, 7], [47, 7], [54, 1], [59, 1], [64, -7]], r: [[54, 0], [59, -180]] },
-      { s: [[10, 1.2], [15, 1], [37, .9], [59, .9], [64, 1], [69, 1], [72, .9]], x: [[15, 0], [22, 2], [24, 2], [37, 18], [59, 18], [64, -1.5], [69, -1.5], [72, -16.75]], y: [[15, 0], [22, 2], [24, 2], [37, 8], [59, 8], [64, 1], [69, 1], [72, -6]], r: [[64, 0], [69, -180]] },
-      { s: [[10, 1.2], [15, 1], [37, .9], [69, .9], [72, 1]], x: [[15, 0], [22, 12], [24, 12], [37, 19], [69, 19], [72, 0]], y: [[15, 0], [22, 5], [24, 5], [37, 9], [69, 9], [72, 2]], r: [[72, 0], [77, -180]] }
-    ];
-    var wrapEl = $('.solutions-wrap'), hov = cards.map(function () { return { r: 0 }; }), cp = 0, cTgt = 0;
+    /* 4 cards: stacked deck -> swing out left / right in turn -> settle in a staggered row */
+    var X = [-28.5, -9.5, 9.5, 28.5], Y = [-2.5, 2.5, -2.5, 2.5];
+    function ez(a, b, p) { var t = Math.min(1, Math.max(0, (p - a) / (b - a))); return t * t * (3 - 2 * t); }
+    var wrapEl = $('.solutions-wrap'), hov = cards.map(function () { return { r: 0, y: 0, s: 0 }; }), cp = 0, cTgt = 0;
     if (reduce) { /* static fan */ cards.forEach(function (c, i) { c.style.position = 'relative'; }); stack.style.height = 'auto'; stack.style.position = 'static'; }
     else {
       var emPx = parseFloat(getComputedStyle(cards[0]).fontSize);
       function renderCards(p) {
         var em = parseFloat(getComputedStyle(cards[0]).fontSize) || emPx;
         cards.forEach(function (c, i) {
-          var d = C[i], sc = kf(d.s, p), x = kf(d.x, p) * em, y = kf(d.y, p) * em, r = kf(d.r, p) + hov[i].r;
-          c.style.transform = 'translate3d(' + x + 'px,' + y + 'px,0) perspective(110em) rotateY(' + r + 'deg) scale(' + sc + ')';
+          var t = ez(14 + i * 4, 46 + i * 4, p), sc = (1.2 - .2 * ez(10, 15, p)) * (1 + hov[i].s),
+              arc = (i % 2 ? 1 : -1) * 5 * Math.sin(Math.PI * t),
+              x = X[i] * t * em, y = (Y[i] * t + arc + hov[i].y) * em;
+          c.style.transform = 'translate3d(' + x + 'px,' + y + 'px,0) perspective(110em) rotateY(' + hov[i].r + 'deg) scale(' + sc + ')';
         });
       }
       renderCards(0);
       ScrollTrigger.create({ trigger: wrapEl, start: 'top bottom', end: 'bottom top', onUpdate: function (s) { cTgt = s.progress * 100; } });
       gsap.ticker.add(function () { var d = cTgt - cp; if (Math.abs(d) > .01) { cp += d * .14; renderCards(cp); } });
       cards.forEach(function (c, i) {
-        var flip = function (on) { gsap.to(hov[i], { r: on ? -180 : 0, duration: .8, ease: 'power2.inOut', onUpdate: function () { renderCards(cp); } }); };
+        var flip = function (on) {
+          c.classList.toggle('is-hov', on); stack.classList.toggle('has-hov', on);
+          gsap.to(hov[i], { r: on ? -180 : 0, y: on ? -1.4 : 0, s: on ? .05 : 0, duration: .8, ease: 'power2.inOut', onUpdate: function () { renderCards(cp); } });
+        };
         c.addEventListener('mouseenter', function () { if (window.matchMedia('(hover:hover)').matches) flip(true); });
         c.addEventListener('mouseleave', function () { if (window.matchMedia('(hover:hover)').matches) flip(false); });
         c.addEventListener('click', function () { var on = hov[i].r === 0; if (!window.matchMedia('(hover:hover)').matches) flip(on); });
