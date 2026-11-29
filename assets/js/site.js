@@ -293,12 +293,11 @@
       gsap.ticker.add(function () { var d = cTgt - cp; if (Math.abs(d) > .01) { cp += d * .14; renderCards(cp); } });
       cards.forEach(function (c, i) {
         var flip = function (on) {
-          c.classList.toggle('is-hov', on); stack.classList.toggle('has-hov', on);
+          c.classList.toggle('is-hov', on);
           gsap.to(hov[i], { r: on ? -180 : 0, duration: .7, ease: 'power2.inOut', onUpdate: function () { renderCards(cp); } });
         };
-        c.addEventListener('mouseenter', function () { if (window.matchMedia('(hover:hover)').matches) flip(true); });
-        c.addEventListener('mouseleave', function () { if (window.matchMedia('(hover:hover)').matches) flip(false); });
-        c.addEventListener('click', function () { var on = hov[i].r === 0; if (!window.matchMedia('(hover:hover)').matches) flip(on); });
+        c.style.cursor = 'pointer';
+        c.addEventListener('click', function () { flip(hov[i].r === 0); });
         c.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flip(hov[i].r === 0); } });
       });
     }
