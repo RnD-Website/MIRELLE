@@ -286,7 +286,7 @@
           var st = (i === 1 || i === 2) ? 18 : 34, t = ez(st, st + 22, p), dir = i < 2 ? -1 : 1,
               sc = 1 + hov[i].s, x = (X[i] + dir * 62 * (1 - t)) * em, y = (Y[i] + hov[i].y) * em;
           c.style.opacity = Math.min(1, t * 3);
-          c.style.transform = 'translate3d(' + x + 'px,' + y + 'px,0) perspective(110em) rotateY(' + hov[i].r + 'deg) scale(' + sc + ')';
+          c.style.transform = 'translate3d(' + x + 'px,' + y + 'px,0) perspective(260em) rotateY(' + hov[i].r + 'deg) scale(' + sc + ')';
         });
       }
       renderCards(0);
@@ -295,7 +295,7 @@
       cards.forEach(function (c, i) {
         var flip = function (on) {
           c.classList.toggle('is-hov', on); stack.classList.toggle('has-hov', on);
-          gsap.to(hov[i], { r: on ? -180 : 0, y: on ? -1.4 : 0, s: on ? .05 : 0, duration: .8, ease: 'power2.inOut', onUpdate: function () { renderCards(cp); } });
+          gsap.to(hov[i], { r: on ? -180 : 0, duration: .7, ease: 'power2.inOut', onUpdate: function () { renderCards(cp); } });
         };
         c.addEventListener('mouseenter', function () { if (window.matchMedia('(hover:hover)').matches) flip(true); });
         c.addEventListener('mouseleave', function () { if (window.matchMedia('(hover:hover)').matches) flip(false); });
