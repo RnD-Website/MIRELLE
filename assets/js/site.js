@@ -273,7 +273,7 @@
   var stack = $('.solution-cards.web');
   if (stack) {
     var cards = $$('.solution-card', stack);
-    /* 4 cards: stacked deck -> swing out left / right in turn -> settle in a staggered row */
+    /* 4 cards slide in from the left / right edges and take their own slot (no overlap) */
     var X = [-28.5, -9.5, 9.5, 28.5], Y = [-2.5, 2.5, -2.5, 2.5];
     function ez(a, b, p) { var t = Math.min(1, Math.max(0, (p - a) / (b - a))); return t * t * (3 - 2 * t); }
     var wrapEl = $('.solutions-wrap'), hov = cards.map(function () { return { r: 0, y: 0, s: 0 }; }), cp = 0, cTgt = 0;
@@ -283,9 +283,9 @@
       function renderCards(p) {
         var em = parseFloat(getComputedStyle(cards[0]).fontSize) || emPx;
         cards.forEach(function (c, i) {
-          var t = ez(14 + i * 4, 46 + i * 4, p), sc = (1.2 - .2 * ez(10, 15, p)) * (1 + hov[i].s),
-              arc = (i % 2 ? 1 : -1) * 5 * Math.sin(Math.PI * t),
-              x = X[i] * t * em, y = (Y[i] * t + arc + hov[i].y) * em;
+          var st = (i === 1 || i === 2) ? 18 : 34, t = ez(st, st + 22, p), dir = i < 2 ? -1 : 1,
+              sc = 1 + hov[i].s, x = (X[i] + dir * 62 * (1 - t)) * em, y = (Y[i] + hov[i].y) * em;
+          c.style.opacity = Math.min(1, t * 3);
           c.style.transform = 'translate3d(' + x + 'px,' + y + 'px,0) perspective(110em) rotateY(' + hov[i].r + 'deg) scale(' + sc + ')';
         });
       }
